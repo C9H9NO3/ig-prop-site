@@ -5,6 +5,7 @@
 `/new` now runs Home → Profile → Your dashboard (Home / Performance / Content / Audience) → Content row 1 → Reel 1 Insights. All images live in `v2/` and come from the latest edit of each shot in Screen Edit Lab (backup `/api/backup`). Every shot is 1290 × 2796; paint the top 177 px with the row-150 color.
 
 - `profile.png`: full frame. "Your dashboard" card is y 987–1154.
+- `messages.png`: full frame (the paper-plane tab). The bottom nav sits at the same pixels in the home, messages and profile shots, so the three swap without the bar moving.
 - Dashboard header is y 0–473 (title 236–262, tabs 398–420, underline 466–470, grey line 471–472); identical on every tab, so each tab's header comes from its own first shot (`dash_h_*`), and the body is the rest (`dash_b_*`).
 - Performance (2 shots) and Audience (4 shots) are stitched with Screen Edit Lab's `stitchShots`, then split at 473.
 - Content rows: separators at 1076 / 1293 / 1510 (pitch 217); row 1 is 860–1076.
