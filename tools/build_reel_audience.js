@@ -38,7 +38,7 @@ const CTY={1:[39.6,15.8,5.9,4.6,2.4],2:[43.2,17.4,4.8,3.7,3.1],3:[40.7,16.2,5.5,
   const piece=async(key,fix)=>{const b=await raw(latest(ids[n+key]));if(fix){const o=await raw(D+ids[n+key]+'/original.png');fix(b,o)}
     const lb=bars(b,1200,2700),last=lb[lb.length-1];const bg=px(b,20,last.y+80);return {b,off:bgO.map((v,i)=>v-bg[i]),end:last.y+last.h+150}};
   // Followers 0.2% is drawn as the smallest bar the app shows (Reel 3's own 1.1% dot)
-  const top=await piece('top',(b,o)=>fixBars(b,o,1480,1680,[n===3?'keep':1.1,99.8]));
+  const top=await piece('top',(b,o)=>n===3?null:fixBars(b,o,1480,1680,[1.1,n===1?99.8:99.4]));
   console.log('  tone offsets top',top.off.join(','));
   await save([ov.subarray(0,750*W*3),crop(top.b,1100,1870,top.off)],`reel${n}_aud_top`);
   const shift=n===1?497:499;
