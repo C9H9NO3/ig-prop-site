@@ -10,7 +10,8 @@
 - Performance (2 shots) and Audience (4 shots) are stitched with Screen Edit Lab's `stitchShots`, then split at 473.
 - Content rows: separators at 1076 / 1293 / 1510 (pitch 217); row 1 is 860–1076.
 - Reel header is y 0–350 (above the thumbnails). Overview body is the rest; tabs row 1080–1195 of the shot.
-- Reel Audience: the top (350 → 40 px above the pills) always comes from the **Age** shot. Age / Country / Gender swap images start 40 px above their own pills (Age and Country pills at 1864, Gender at 1910 because its thumbnail strip sits lower), so the pills sit at y 40–154 of every swap image.
+- Reel Audience (Reels 1-3): four pictures per reel. `reelN_aud_top.png` (1290 × 1520) is shot y 350–1870: its first 750 rows are copied from `reelN_ov.png` so nothing moves when the tab changes, the rest (tabs row with Audience underlined, "Who viewed your reel", "Audience details") is the reel's unscrolled Audience shot. `reelN_aud_age|cty|gen.png` start 40 px above the pills (pills at y 40–154 of each) and end 150 px under the last bar: Age from the scrolled Age shot (from y 1373 for Reel 1, 1371 for Reels 2–3), Country from y 1641 of the Country shot, Gender from y 1870 of the Gender shot. Every piece is shifted to the Overview page's background tone (11,16,20).
+- Reel 1 and 2 Country / Gender and Reel 2's last three Age rows are lab edits of Reel 3's screenshots. The image model draws those bars a few percent too long, so the build redraws each one from the untouched bar in the source shot: fill ends at x = 48 + 10.14 × percent.
 
 ## v1 (old Insights flow)
 

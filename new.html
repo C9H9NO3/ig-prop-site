@@ -11,12 +11,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest_new.json?v=103">
-<link rel="apple-touch-icon" href="icon.png?v=103">
+<link rel="manifest" href="manifest_new.json?v=104">
+<link rel="apple-touch-icon" href="icon.png?v=104">
 <!-- native iOS launch images: iOS shows these INSTANTLY on tap (before our HTML
      loads), killing the system gray phase. Pixel-identical to the in-page splash. -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="launch_1290x2796.png?v=103">
-<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="launch_1179x2556.png?v=103">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="launch_1290x2796.png?v=104">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="launch_1179x2556.png?v=104">
 <title>Instagram</title>
 <script>
 if('serviceWorker' in navigator){
@@ -75,6 +75,14 @@ if('serviceWorker' in navigator){
   .scroller img.dcImg.on{display:block;}
   #db-content .only180, #db-content .menuOnly{display:none;}
   #db-content.r180 .only180, #db-content.menu .menuOnly{display:block;}
+  /* reel insights: tap bands sized in image pixels (1290 wide) so they sit on the same
+     spot whatever the height of the picture under them */
+  .band{position:absolute;left:0;top:0;width:100%;z-index:5;}
+  .band.tabs{aspect-ratio:1290/890;}      /* tabs row is body y 750-890 */
+  .band.pills{aspect-ratio:1290/194;}     /* pills sit at y 40-154 of every pill picture */
+  .pillSwap{position:relative;}
+  .scroller img.auImg{display:none;}
+  .scroller img.auImg.on{display:block;}
 </style>
 </head>
 <body style="background:#000">
@@ -84,7 +92,7 @@ if('serviceWorker' in navigator){
     <!-- HOME -->
     <div class="screen active" id="s-home">
       <div class="sheet">
-        <img src="screens/n_home.png?v=103">
+        <img src="screens/n_home.png?v=104">
         <!-- bottom nav (same place in every 1290x2796 shot): bar y 2500-2700, five slots
              centred at x 205 / 425 / 645 / 865 / 1075. Home, Messages and Profile are live. -->
         <div class="hot" style="left:40%;top:89%;width:20%;height:9%" onclick="goMessages()"></div>
@@ -95,7 +103,7 @@ if('serviceWorker' in navigator){
     <!-- MESSAGES (paper-plane tab) -->
     <div class="screen" id="s-dm">
       <div class="sheet">
-        <img src="v2/messages.png?v=103">
+        <img src="v2/messages.png?v=104">
         <div class="hot" style="left:0;top:89%;width:25%;height:9%" onclick="goHome()"></div>
         <div class="hot" style="left:75%;top:89%;width:25%;height:9%" onclick="goProfile()"></div>
       </div>
@@ -104,7 +112,7 @@ if('serviceWorker' in navigator){
     <!-- PROFILE -->
     <div class="screen navpad" id="s-profile">
       <div class="sheet">
-        <img src="v2/profile.png?v=103">
+        <img src="v2/profile.png?v=104">
         <!-- "Your dashboard" card, v2/profile.png (1290x2796): y 1038-1199 -->
         <div class="hot" style="left:3%;top:36.6%;width:94%;height:6.8%" onclick="goDash()"></div>
         <div class="hot" style="left:0;top:89%;width:25%;height:9%" onclick="goHome()"></div>
@@ -115,10 +123,10 @@ if('serviceWorker' in navigator){
     <!-- YOUR DASHBOARD: Home / Performance / Content / Audience -->
     <div class="screen" id="s-dash">
       <div class="pinHead">
-        <img id="dh-home" class="tabImg on" src="v2/dash_h_home.png?v=103">
-        <img id="dh-perf" class="tabImg" src="v2/dash_h_perf.png?v=103">
-        <img id="dh-content" class="tabImg" src="v2/dash_h_content.png?v=103">
-        <img id="dh-aud" class="tabImg" src="v2/dash_h_aud.png?v=103">
+        <img id="dh-home" class="tabImg on" src="v2/dash_h_home.png?v=104">
+        <img id="dh-perf" class="tabImg" src="v2/dash_h_perf.png?v=104">
+        <img id="dh-content" class="tabImg" src="v2/dash_h_content.png?v=104">
+        <img id="dh-aud" class="tabImg" src="v2/dash_h_aud.png?v=104">
         <!-- header 1290x473: back button y 174-306, tabs row y 360-473 -->
         <div class="hot" style="left:0;top:34%;width:17%;height:34%" onclick="go('s-profile','back')"></div>
         <div class="hot" style="left:0;top:74%;width:25%;height:26%" onclick="dashTab('home')"></div>
@@ -128,18 +136,18 @@ if('serviceWorker' in navigator){
       </div>
       <div class="scroller" id="dashScroller">
         <div id="db-home" class="tabBody on">
-          <img src="v2/dash_b_home.png?v=103">
+          <img src="v2/dash_b_home.png?v=104">
           <!-- Views card, body 1290x2323: x 50-620, y 198-815 -->
           <div class="hot" style="left:3.5%;top:8.3%;width:45%;height:27%" onclick="dashTab('perf')"></div>
         </div>
-        <div id="db-perf" class="tabBody"><img src="v2/dash_b_perf.png?v=103"></div>
+        <div id="db-perf" class="tabBody"><img src="v2/dash_b_perf.png?v=104"></div>
         <div id="db-content" class="tabBody">
           <!-- one of four pictures shows: 30 days / 180 days, each with or without the
                "Time period" menu open. All are 1290x2323. -->
-          <img id="dc-30" class="dcImg on" src="v2/dash_b_content.png?v=103">
-          <img id="dc-30m" class="dcImg" src="v2/dash_b_content_menu.png?v=103">
-          <img id="dc-180" class="dcImg" src="v2/dash_b_content180.png?v=103">
-          <img id="dc-180m" class="dcImg" src="v2/dash_b_content180_menu.png?v=103">
+          <img id="dc-30" class="dcImg on" src="v2/dash_b_content.png?v=104">
+          <img id="dc-30m" class="dcImg" src="v2/dash_b_content_menu.png?v=104">
+          <img id="dc-180" class="dcImg" src="v2/dash_b_content180.png?v=104">
+          <img id="dc-180m" class="dcImg" src="v2/dash_b_content180_menu.png?v=104">
           <!-- "30 days v" label: x 1003-1260, y 100-138 -->
           <div class="hot" style="left:72%;top:2.4%;width:28%;height:5.6%" onclick="rangeMenu(true)"></div>
           <!-- reel rows: row 1 y 373-590, pitch 217 (divider lines at y 589, 806, 1023).
@@ -153,21 +161,75 @@ if('serviceWorker' in navigator){
           <div class="hot menuOnly" style="left:57.5%;top:18.55%;width:40.5%;height:5.68%;z-index:7" onclick="setRange('30')"></div>
           <div class="hot menuOnly" style="left:57.5%;top:24.24%;width:40.5%;height:5.68%;z-index:7" onclick="setRange('180')"></div>
         </div>
-        <div id="db-aud" class="tabBody"><img src="v2/dash_b_aud.png?v=103"></div>
+        <div id="db-aud" class="tabBody"><img src="v2/dash_b_aud.png?v=104"></div>
       </div>
     </div>
 
-    <!-- REEL INSIGHTS: Reels 1-3, Overview tab only (the stitched lab pages) -->
+    <!-- REEL INSIGHTS: Reels 1-3. Overview (the stitched lab page) and Audience.
+         An Audience page is two pictures: the top (thumbnails, stats, tabs, "Who viewed
+         your reel", 1290x1520, its first 750 rows are the Overview page's own) and, under
+         it, the Age / Country / Gender picture, which starts 40px above the pills. -->
     <div class="screen" id="s-reel">
       <div class="pinHead">
-        <img src="v2/reel1_h.png?v=103">
+        <img src="v2/reel1_h.png?v=104">
         <!-- header 1290x350: back button y 174-306 -->
         <div class="hot" style="left:0;top:46%;width:17%;height:45%" onclick="go('s-dash','back')"></div>
       </div>
       <div class="scroller" id="reelScroller">
-        <div id="r-ov-1" class="tabBody on"><img src="v2/reel1_ov.png?v=103"></div>
-        <div id="r-ov-2" class="tabBody"><img src="v2/reel2_ov.png?v=103"></div>
-        <div id="r-ov-3" class="tabBody"><img src="v2/reel3_ov.png?v=103"></div>
+        <div id="r-ov-1" class="tabBody on">
+          <img src="v2/reel1_ov.png?v=104">
+          <div class="band tabs"><div class="hot" style="left:66.6%;top:84.3%;width:33.4%;height:15.7%" onclick="reelTab('au')"></div></div>
+        </div>
+        <div id="r-au-1" class="tabBody">
+          <img src="v2/reel1_aud_top.png?v=104">
+          <div class="band tabs"><div class="hot" style="left:0;top:84.3%;width:33.4%;height:15.7%" onclick="reelTab('ov')"></div></div>
+          <div class="pillSwap">
+            <img id="r-au-1-age" class="auImg on" src="v2/reel1_aud_age.png?v=104">
+            <img id="r-au-1-cty" class="auImg" src="v2/reel1_aud_cty.png?v=104">
+            <img id="r-au-1-gen" class="auImg" src="v2/reel1_aud_gen.png?v=104">
+            <div class="band pills">
+              <div class="hot" style="left:0;top:0;width:17.5%;height:100%" onclick="reelPill('age')"></div>
+              <div class="hot" style="left:17.5%;top:0;width:20.5%;height:100%" onclick="reelPill('cty')"></div>
+              <div class="hot" style="left:38%;top:0;width:22%;height:100%" onclick="reelPill('gen')"></div>
+            </div>
+          </div>
+        </div>
+        <div id="r-ov-2" class="tabBody">
+          <img src="v2/reel2_ov.png?v=104">
+          <div class="band tabs"><div class="hot" style="left:66.6%;top:84.3%;width:33.4%;height:15.7%" onclick="reelTab('au')"></div></div>
+        </div>
+        <div id="r-au-2" class="tabBody">
+          <img src="v2/reel2_aud_top.png?v=104">
+          <div class="band tabs"><div class="hot" style="left:0;top:84.3%;width:33.4%;height:15.7%" onclick="reelTab('ov')"></div></div>
+          <div class="pillSwap">
+            <img id="r-au-2-age" class="auImg on" src="v2/reel2_aud_age.png?v=104">
+            <img id="r-au-2-cty" class="auImg" src="v2/reel2_aud_cty.png?v=104">
+            <img id="r-au-2-gen" class="auImg" src="v2/reel2_aud_gen.png?v=104">
+            <div class="band pills">
+              <div class="hot" style="left:0;top:0;width:17.5%;height:100%" onclick="reelPill('age')"></div>
+              <div class="hot" style="left:17.5%;top:0;width:20.5%;height:100%" onclick="reelPill('cty')"></div>
+              <div class="hot" style="left:38%;top:0;width:22%;height:100%" onclick="reelPill('gen')"></div>
+            </div>
+          </div>
+        </div>
+        <div id="r-ov-3" class="tabBody">
+          <img src="v2/reel3_ov.png?v=104">
+          <div class="band tabs"><div class="hot" style="left:66.6%;top:84.3%;width:33.4%;height:15.7%" onclick="reelTab('au')"></div></div>
+        </div>
+        <div id="r-au-3" class="tabBody">
+          <img src="v2/reel3_aud_top.png?v=104">
+          <div class="band tabs"><div class="hot" style="left:0;top:84.3%;width:33.4%;height:15.7%" onclick="reelTab('ov')"></div></div>
+          <div class="pillSwap">
+            <img id="r-au-3-age" class="auImg on" src="v2/reel3_aud_age.png?v=104">
+            <img id="r-au-3-cty" class="auImg" src="v2/reel3_aud_cty.png?v=104">
+            <img id="r-au-3-gen" class="auImg" src="v2/reel3_aud_gen.png?v=104">
+            <div class="band pills">
+              <div class="hot" style="left:0;top:0;width:17.5%;height:100%" onclick="reelPill('age')"></div>
+              <div class="hot" style="left:17.5%;top:0;width:20.5%;height:100%" onclick="reelPill('cty')"></div>
+              <div class="hot" style="left:38%;top:0;width:22%;height:100%" onclick="reelPill('gen')"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -191,7 +253,7 @@ if('serviceWorker' in navigator){
     document.body.style.background = '#0d1115';
   });
 
-  const ASSET_V = '?v=103';   // bump when any screen image changes (cache-bust mobile)
+  const ASSET_V = '?v=104';   // bump when any screen image changes (cache-bust mobile)
   const el = id => document.getElementById(id);
   // Flow-model navigation: exactly one screen is .active (in normal flow, so it sets
   // the document height and iOS places the safe areas naturally). Transitions overlay
@@ -316,16 +378,41 @@ if('serviceWorker' in navigator){
     showContent(r, false);
   }
 
-  // ---- Reel insights: Reel N's Overview page ----
+  // ---- Reel insights: Reel N's Overview and Audience pages ----
   const REELS = [1, 2, 3];
+  const REEL_PILLS = ['age', 'cty', 'gen'];
+  let reelCur = 1, reelTabCur = 'ov', reelPillCur = 'age';
+  const reelImgs = () => reelTabCur === 'ov'
+    ? [el('r-ov-' + reelCur).querySelector('img')]
+    : [el('r-au-' + reelCur).querySelector('img'), el('r-au-' + reelCur + '-' + reelPillCur)];
+  function showReel(){
+    REELS.forEach(x => {
+      el('r-ov-' + x).classList.toggle('on', x === reelCur && reelTabCur === 'ov');
+      el('r-au-' + x).classList.toggle('on', x === reelCur && reelTabCur === 'au');
+      REEL_PILLS.forEach(p => el('r-au-' + x + '-' + p).classList.toggle('on', p === reelPillCur));
+    });
+  }
+  // Both pages are identical down to the tabs row, so the scroll position is left alone.
+  function reelTab(t){
+    if (t === reelTabCur) return;
+    reelTabCur = t; reelPillCur = 'age';
+    const want = reelCur + t;
+    swapAfterDecode(reelImgs(), () => { if (want === reelCur + reelTabCur) showReel(); });
+  }
+  function reelPill(p){
+    if (p === reelPillCur) return;
+    reelPillCur = p;
+    swapAfterDecode(reelImgs(), () => { if (p === reelPillCur) showReel(); });
+  }
   function goReel(n){
     if (!REELS.includes(n) || navBusy) return;
-    const body = el('r-ov-' + n);
-    swapAfterDecode([body.querySelector('img')], () => {
-      REELS.forEach(x => el('r-ov-' + x).classList.toggle('on', x === n));
+    reelCur = n; reelTabCur = 'ov'; reelPillCur = 'age';
+    swapAfterDecode(reelImgs(), () => {
+      showReel();
       go('s-reel', 'slide');
       // after go(): a hidden screen ignores scrollTop, so the last reel's position would stick
       el('reelScroller').scrollTop = 0;
+      ['top', 'age', 'cty', 'gen'].forEach(k => decodeUrl('v2/reel' + n + '_aud_' + k + '.png' + ASSET_V));
     });
   }
 </script>
