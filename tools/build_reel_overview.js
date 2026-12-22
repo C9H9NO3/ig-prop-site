@@ -9,7 +9,10 @@ const {redrawLine}=require('./graph_line.js');
 // Views over time: fast start then flattening, ending at the reel's Instagram views on a 0..top axis.
 const VIEWS={1:{end:543004,top:600000,a:.58,t1:.03,t2:.38},2:{end:1749455,top:2000000,a:.34,t1:.05,t2:.3},3:{end:1626645,top:2000000,a:.72,t1:.022,t2:.45},4:{end:3183967,top:4000000,a:.5,t1:.035,t2:.33}};
 // Share of viewers still watching, start to end of the reel.
-const HOLD={1:{e:.68,tau:.3,drop:.05},2:{e:.75,tau:.34,drop:.04},3:{e:.6,tau:.27,drop:.06},4:{e:.72,tau:.32,drop:.05},5:{e:.78,tau:.36,drop:.04}};
+// Falls fast then flattens (two decays above a tail e), with a dip at the very end. Reels watched longer
+// for their length hold more people. The lab's Skip rate is what each curve has lost by 3 seconds, so
+// changing a curve here means re-editing that reel's Skip rate: 47.1, 44.2, 50.3, 42.7, 44.6.
+const HOLD={1:{e:.10,a:.72,t1:.18,t2:.44,drop:.05},2:{e:.15,a:.60,t1:.20,t2:.46,drop:.055},3:{e:.07,a:.85,t1:.17,t2:.45,drop:.045},4:{e:.18,a:.75,t1:.27,t2:.52,drop:.06},5:{e:.22,a:.55,t1:.27,t2:.50,drop:.07}};
 // Reel 5 is a collaboration post: Instagram shows it no "Views over time" and no "Ad" section, so its
 // last shot ends with the source rows and everything on it sits lower.
 const LOWER={5:298};
@@ -40,7 +43,7 @@ const isFill=(b,x,y)=>{const [R,G,B]=px(b,x,y);return R>150&&G<110&&B>150};
   v=await redrawLine(s,W,2500,3000,grow);}
   if(n===2)label2M={buf:Buffer.from(s),y:v.grid[0]};
   if(n===3)for(let y=-28;y<=28;y++)label2M.buf.copy(s,((v.grid[0]+y)*W+30)*3,((label2M.y+y)*W+30)*3,((label2M.y+y)*W+146)*3);
-  const h=HOLD[n],ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),keep=t=>h.e+(1-h.e)*Math.exp(-t/h.tau)-h.drop*ss((t-0.955)/0.045);
+  const h=HOLD[n],ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),keep=t=>h.e+(1-h.e)*(h.a*Math.exp(-t/h.t1)+(1-h.a)*Math.exp(-t/h.t2))-h.drop*ss((t-0.955)/0.045);
   const r=await redrawLine(s,W,dy+low+1006,dy+low+1406,keep);
   console.log('  views grid',v?v.grid.join(',')+' x '+v.x0+' '+v.x1+' w '+v.sw:'none','| watch grid',r.grid.join(','),'x',r.x0,r.x1,'w',r.sw);
   const out=s.subarray(350*W*3);
