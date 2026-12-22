@@ -31,14 +31,14 @@ function fixBars(e,o,yFrom,yTo,targets){
 }
 const crop=(b,y0,y1,off)=>{const o=Buffer.alloc(W*(y1-y0)*3);for(let i=0;i<o.length;i++)o[i]=Math.max(0,Math.min(255,b[y0*W*3+i]+off[i%3]));return o};
 const save=(parts,f)=>{const buf=Buffer.concat(parts);const h=buf.length/(W*3);console.log(' ',f,h);return sharp(buf,{raw:{width:W,height:h,channels:3}}).png({compressionLevel:9}).toFile(V+f+'.png')};
+const WHO={1:[4.2,95.8],2:[2.9,97.1],3:[3.4,96.6]};
 const CTY={1:[39.6,15.8,5.9,4.6,2.4],2:[43.2,17.4,4.8,3.7,3.1],3:[40.7,16.2,5.5,4.3,2.9]},GEN={1:[78.3,21.7],2:[84.2,15.8]};
 (async()=>{
  for(const n of [1,2,3]){console.log('reel',n);
   const ov=await raw(V+`reel${n}_ov.png`);const bgO=px(ov,20,520);
   const piece=async(key,fix)=>{const b=await raw(latest(ids[n+key]));if(fix){const o=await raw(D+ids[n+key]+'/original.png');fix(b,o)}
     const lb=bars(b,1200,2700),last=lb[lb.length-1];const bg=px(b,20,last.y+80);return {b,off:bgO.map((v,i)=>v-bg[i]),end:last.y+last.h+150}};
-  // Followers 0.2% is drawn as the smallest bar the app shows (Reel 3's own 1.1% dot)
-  const top=await piece('top',(b,o)=>n===3?null:fixBars(b,o,1480,1680,[1.1,n===1?99.8:99.4]));
+  const top=await piece('top',(b,o)=>fixBars(b,o,1480,1680,WHO[n]));
   console.log('  tone offsets top',top.off.join(','));
   await save([ov.subarray(0,750*W*3),crop(top.b,1100,1870,top.off)],`reel${n}_aud_top`);
   const shift=n===1?497:499;
@@ -50,16 +50,16 @@ const CTY={1:[39.6,15.8,5.9,4.6,2.4],2:[43.2,17.4,4.8,3.7,3.1],3:[40.7,16.2,5.5,
   await save([crop(gen.b,1870,gen.end,gen.off)],`reel${n}_aud_gen`);
  }
  // dashboard dates
- const home=await raw(D+'b695254d17ee/round13_locked.png');
+ const home=await raw(D+'b695254d17ee/round14_locked.png');
  await save([home.subarray(473*W*3,(473+2323)*W*3)],'dash_b_home');
- const aud=await raw(V+'dash_b_aud.png'),a24=await raw(D+'3656dc4b6ef9/round25_locked.png');
+ const aud=await raw(V+'dash_b_aud.png'),a24=await raw(D+'3656dc4b6ef9/round31_locked.png');
  a24.copy(aud,0,473*W*3,(473+2111)*W*3);
- // follower growth: 30 days on a 186K..189K axis, ending at today's count
+ // follower growth: 30 days on a 186K..190K axis, ending at today's count
  const P=[[0,186.58],[5,186.8],[10,187.08],[14,187.5],[18,188.35],[21,188.9],[25,188.7],[29,188.412]];
  const growth=t=>{const d=t*29;let i=0;while(i<P.length-2&&d>P[i+1][0])i++;
    const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)],h=p2[0]-p1[0],u=(d-p1[0])/h;
    const m1=(p2[1]-p0[1])/(p2[0]-p0[0])*h,m2=(p3[1]-p1[1])/(p3[0]-p1[0])*h;
-   const v=(2*u*u*u-3*u*u+1)*p1[1]+(u*u*u-2*u*u+u)*m1+(-2*u*u*u+3*u*u)*p2[1]+(u*u*u-u*u)*m2;return (v-186)/3};
+   const v=(2*u*u*u-3*u*u+1)*p1[1]+(u*u*u-2*u*u+u)*m1+(-2*u*u*u+3*u*u)*p2[1]+(u*u*u-u*u)*m2;return (v-186)/4};
  console.log(' growth',JSON.stringify(await require('/workspace/tools/graph_line.js').redrawLine(aud,W,560,1000,growth)));
  await save([aud],'dash_b_aud');
 })();
