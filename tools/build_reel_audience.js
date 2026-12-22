@@ -11,20 +11,24 @@ const bars=(b,yFrom,yTo)=>{const out=[];let s=-1,acc=[];for(let y=yFrom;y<yTo;y+
 function fixBars(e,o,yFrom,yTo,targets){
   const ob=bars(o,yFrom,yTo);if(ob.length!==targets.length)throw new Error('bars '+ob.length+' vs '+targets.length);
   const ref=ob.reduce((a,c)=>c.x1>a.x1?c:a);
+  // a stub too short to copy from borrows the longest bar of its own colour anywhere on the shot;
+  // empty track comes from the shortest bar's row, since a ~99% bar has no empty track to sample
+  const all=bars(o,1200,2796),hue=b=>px(o,b.x1-48<32?51:80,b.y+12)[0]>150,sameHue=b=>all.filter(c=>hue(c)===hue(b)).reduce((a,c)=>c.x1>a.x1?c:a);
+  const empty=ob.reduce((a,c)=>c.x1<a.x1?c:a);
   ob.forEach((bar,i)=>{
     const y0=ref.y+Math.round((bar.y-ref.y)/134)*134, t=targets[i]==='keep'?(bar.x1-48)/10.14:targets[i], x1n=Math.round(48+t*10.14);
     const opct=(bar.x1-48)/10.14;
-    const src=(bar.x1-48>=100)?{y:y0,x1:bar.x1}:{y:ref.y,x1:ref.x1};
+    const src=(bar.x1-48>=100)?{y:y0,x1:bar.x1}:sameHue(bar);
     const keep=targets[i]==='keep'||(t<3&&opct<3&&Math.abs(t-opct)<=0.5);
-    for(let r=-4;r<28;r++){const y=y0+r,sy=src.y+r;
+    for(let r=-4;r<28;r++){const y=y0+r,sy=src.y+r,ty=ref.y+Math.round((empty.y-ref.y)/134)*134+r;
       for(let x=40;x<1076;x++){let c;
         if(keep)c=px(o,x,y);
-        else if(x1n-48<32)c=x<=48+((x1n-48)>>1)?px(o,x,sy):x<=x1n?px(o,src.x1-(x1n-x),sy):x<=1040?px(o,1000,y):px(o,x,y);
+        else if(x1n-48<32)c=x<=48+((x1n-48)>>1)?px(o,x,sy):x<=x1n?px(o,src.x1-(x1n-x),sy):x<=1040?px(o,1000,ty):px(o,x,ty);
         else if(x<64)c=px(o,x,sy);
         else if(x<=x1n-16)c=px(o,Math.round((64+src.x1-16)/2),sy);
         else if(x<=x1n)c=px(o,src.x1-(x1n-x),sy);
-        else if(x<=1040)c=px(o,1000,y);
-        else c=px(o,x,y);
+        else if(x<=1040)c=px(o,1000,ty);
+        else c=px(o,x,ty);
         const k=(y*W+x)*3;e[k]=c[0];e[k+1]=c[1];e[k+2]=c[2];}}
     console.log('   bar',y0,'orig',opct.toFixed(1),'->',t,keep?'(kept original)':'');
   });
