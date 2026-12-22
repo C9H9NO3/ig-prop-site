@@ -50,9 +50,16 @@ const CTY={1:[39.6,15.8,5.9,4.6,2.4],2:[43.2,17.4,4.8,3.7,3.1],3:[40.7,16.2,5.5,
   await save([crop(gen.b,1870,gen.end,gen.off)],`reel${n}_aud_gen`);
  }
  // dashboard dates
- const home=await raw(D+'b695254d17ee/round12_locked.png');
+ const home=await raw(D+'b695254d17ee/round13_locked.png');
  await save([home.subarray(473*W*3,(473+2323)*W*3)],'dash_b_home');
- const aud=await raw(V+'dash_b_aud.png'),a24=await raw(D+'3656dc4b6ef9/round24_locked.png');
+ const aud=await raw(V+'dash_b_aud.png'),a24=await raw(D+'3656dc4b6ef9/round25_locked.png');
  a24.copy(aud,0,473*W*3,(473+2111)*W*3);
+ // follower growth: 30 days on a 186K..189K axis, ending at today's count
+ const P=[[0,186.58],[5,186.8],[10,187.08],[14,187.5],[18,188.35],[21,188.9],[25,188.7],[29,188.412]];
+ const growth=t=>{const d=t*29;let i=0;while(i<P.length-2&&d>P[i+1][0])i++;
+   const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)],h=p2[0]-p1[0],u=(d-p1[0])/h;
+   const m1=(p2[1]-p0[1])/(p2[0]-p0[0])*h,m2=(p3[1]-p1[1])/(p3[0]-p1[0])*h;
+   const v=(2*u*u*u-3*u*u+1)*p1[1]+(u*u*u-2*u*u+u)*m1+(-2*u*u*u+3*u*u)*p2[1]+(u*u*u-u*u)*m2;return (v-186)/3};
+ console.log(' growth',JSON.stringify(await require('/workspace/tools/graph_line.js').redrawLine(aud,W,560,1000,growth)));
  await save([aud],'dash_b_aud');
 })();

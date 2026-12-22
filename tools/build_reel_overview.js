@@ -5,6 +5,12 @@ const sharp=require('/agent/repos/screen-edit-lab/node_modules/sharp');
 const D='/agent/repos/screen-edit-lab/data/',V='/workspace/v2/',W=1290,SHOT=2796;
 const REF=process.argv[2]||__dirname+'/reel_sources_ref.png';
 const VAL={1:[78.4,12.6,4.9,2.8,0.7],2:[83.1,9.7,3.8,2.1,0.5],3:[74.6,14.8,5.6,3.3,0.9]};
+const {redrawLine}=require('./graph_line.js');
+// Views over time: fast start then flattening, ending at the reel's Instagram views on a 0..top axis.
+const VIEWS={1:{end:543004,top:600000,a:.58,t1:.03,t2:.38},2:{end:1749455,top:2000000,a:.34,t1:.05,t2:.3},3:{end:1626645,top:2000000,a:.72,t1:.022,t2:.45}};
+// Share of viewers still watching, start to end of the reel.
+const HOLD={1:{e:.68,tau:.3,drop:.05},2:{e:.75,tau:.34,drop:.04},3:{e:.6,tau:.27,drop:.06}};
+let label2M=null;
 const raw=f=>sharp(f).removeAlpha().raw().toBuffer();
 const px=(b,x,y)=>{const k=(y*W+x)*3;return [b[k],b[k+1],b[k+2]]};
 const isFill=(b,x,y)=>{const [R,G,B]=px(b,x,y);return R>150&&G<110&&B>150};
@@ -13,7 +19,7 @@ const isFill=(b,x,y)=>{const [R,G,B]=px(b,x,y);return R>150&&G<110&&B>150};
  let ry=-1,rx1=0;for(let y=1650;y<1800&&ry<0;y++){let n=0;for(let x=40;x<1100;x++)if(isFill(ref,x,y))n++;if(n>100)ry=y}
  for(let x=40;x<1100;x++)if(isFill(ref,x,ry+12))rx1=x;
  console.log('ref bar y',ry,'x1',rx1,((rx1-48)/10.14).toFixed(1)+'%');
- for(const n of [1,2,3]){
+ for(const n of [2,1,3]){
   const meta=await sharp(D+`_stitched/reel${n}-overview.png`).metadata();const s=await raw(D+`_stitched/reel${n}-overview.png`);
   const dy=meta.height-SHOT;const a=px(ref,20,2330),b=px(s,20,2330+dy);const off=b.map((v,i)=>v-a[i]);
   VAL[n].forEach((t,i)=>{const x1n=Math.round(48+t*10.14),w=x1n-48;
@@ -26,6 +32,14 @@ const isFill=(b,x,y)=>{const [R,G,B]=px(b,x,y);return R>150&&G<110&&B>150};
      else if(x<=1040)c=px(ref,1000,sy);
      else c=px(ref,x,sy);   // track end cap, then plain background up to the percentage
      const k=(y*W+x)*3;for(let j=0;j<3;j++)s[k+j]=Math.max(0,Math.min(255,c[j]+off[j]));}}});
+  // smooth "Views over time" and "How long people watched" lines
+  const g=VIEWS[n],k1=1-Math.exp(-1/g.t2),grow=t=>(g.a*(1-Math.exp(-t/g.t1))+(1-g.a)*(1-Math.exp(-t/g.t2))/k1)*g.end/g.top;
+  const v=await redrawLine(s,W,2500,3000,grow);
+  if(n===2)label2M={buf:Buffer.from(s),y:v.grid[0]};
+  if(n===3)for(let y=-28;y<=28;y++)label2M.buf.copy(s,((v.grid[0]+y)*W+30)*3,((label2M.y+y)*W+30)*3,((label2M.y+y)*W+146)*3);
+  const h=HOLD[n],ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),keep=t=>h.e+(1-h.e)*Math.exp(-t/h.tau)-h.drop*ss((t-0.955)/0.045);
+  const r=await redrawLine(s,W,5500,5900,keep);
+  console.log('  views grid',v.grid.join(','),'x',v.x0,v.x1,'w',v.sw,'| watch grid',r.grid.join(','),'x',r.x0,r.x1,'w',r.sw);
   const out=s.subarray(350*W*3);
   await sharp(out,{raw:{width:W,height:meta.height-350,channels:3}}).png({compressionLevel:9}).toFile(V+`reel${n}_ov.png`);
   console.log('reel',n,'height',meta.height-350,'tone',off.join(','));
